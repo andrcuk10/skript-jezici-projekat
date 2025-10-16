@@ -1,0 +1,347 @@
+*{
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+}
+:root{
+    --red: #e4002b;
+    --second-red: #6e182e;
+    --white: #FFFFFF;
+    --black: #222222;
+    --text-grey: #6d6d6d;
+    --grey: #f4f4f4;
+}
+body{
+    font-size: 16px;
+    font-family: sans-serif;
+    color: var(--black);
+}
+header{
+    background-color: var(--red);
+    position: relative;
+}
+.navbar{
+    max-width: 85vw;
+    width: 100%;
+    margin: 0 auto;
+    padding: 1rem 0;
+
+    display: flex;
+    justify-content: space-between;
+}
+.navbar-brend{
+    color: var(--white);
+}
+.navbar-collapse{
+    position: absolute;
+    top: 76px;
+    left: 0;
+    z-index: 1;
+
+    width: 100%;
+    background-color: var(--red);
+    display: none;
+}
+.navbar-collapse a{
+    text-decoration: none;
+    color: var(--white);
+    display: block;
+    padding: 1rem 1.8rem;
+}
+.dropdown-menu{
+    background-color: var(--second-red);
+    display: none;
+}
+.dropdown-menu a{
+    padding: 0.8rem 1.8rem;
+}
+.relative{
+    position: relative;
+}
+.triangle{
+    width: 0;
+	height: 0;
+	border-left: 7.5px solid transparent;
+	border-right: 7.5px solid transparent;
+	border-top: 7.5px solid var(--white);
+
+    position: absolute;
+    top: 43%;
+    left: 34%;
+}
+.navbar-toggler{
+    font-size: 1.5rem;
+    background-color: transparent;
+    color: var(--white);
+    border: transparent;
+}
+.search-form{
+    padding: 1rem 1.8rem;
+}
+.form-row{
+    display: flex;
+    gap: 1rem;
+}
+.search-form input{
+    padding: 6px 12px;
+    border: transparent;
+    border-radius: 5px;
+    font-size: 1rem;
+    flex: 2;
+}
+.search-form button{
+    padding: 6px 8px;
+    border-radius: 5px;
+    font-size: 0.8rem;
+    border: 2px solid var(--white);
+    background-color: transparent;
+    color: var(--white);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* heading section */
+.heading-picture{
+    width: 100%;
+}
+.heading-picture img, source{
+    width: 100%;
+}
+.heading{
+    position: relative;
+}
+.heading h1{
+    position: absolute;
+    top: 65%;
+    color: var(--grey);
+    padding: 0 2rem;
+    text-align: center;
+    font-size: 2.2rem;
+    font-weight: 500;
+}
+
+/* information section */
+.information{
+    max-width: 85vw;
+    margin: 4rem auto;
+}
+h2{
+    font-size: 1.8rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    text-align: center;
+}
+.locations{
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+.locations article{
+    width: 100%;
+    background-color: var(--grey);
+    color: var(--text-grey);
+}
+.article-text{
+    padding: 1rem;
+    font-size: 0.75rem;
+}
+.article-text strong{
+    color: var(--black);
+}
+h3{
+    font-weight: 600;
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+}
+.leading{
+    font-size: 0.9rem;
+    margin-bottom: 0.7rem;
+}
+.locations article img{
+    width: 100%;
+}
+.locations article a{
+    color: var(--black);
+    text-decoration: none;
+}
+ul.hours{
+    list-style-type: none;
+    margin-bottom: 1.2rem;
+}
+ul.hours li{
+    margin-bottom: 0.5rem;
+}
+.blog-article{
+    margin: 3rem 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+}
+.blog-article article{
+    width: 100%;
+}
+.blog-article article img{
+    width: 100%;
+}
+.img-part{
+    margin-bottom: 1.5rem;
+}
+.blog-article h3{
+    font-size: 1.1rem;
+}
+.blog-article article p{
+    color: var(--text-grey);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+}
+.text-part a{
+    color: var(--black);
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* getConnect section */
+.getConnect{
+    background-color: var(--red);
+    color: var(--white);
+    padding: 3rem 1.5rem;
+}
+.getConnect label{
+    font-size: 1.3rem;
+    font-weight: bold;
+    display: block;
+    margin-bottom: .5rem;
+}
+.getConnect input{
+    width: 100%;
+    font-size: 1rem;
+    color: var(--text-grey);
+    padding: 0.75rem;
+    border-radius: 5px;
+    border: transparent;
+}
+
+/* footer */
+footer{
+    background-color: var(--grey);
+}
+.footer-content{
+    max-width: 85vw;
+    margin: 0 auto;
+    padding: 1rem 0;
+}
+footer ul{
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    list-style-type: none;
+    margin-bottom: 1rem;
+}
+footer a{
+    text-decoration: none;
+    color: var(--black);
+    font-size: 0.8rem;
+}
+.rights p{
+    font-size: 0.8rem;
+    color: var(--text-grey);
+}
+
+/* laptop version */
+@media screen and (min-width: 768px){
+    html{
+        font-size: 20px;
+    }
+    .navbar{
+        align-items: center;
+    }
+    .navbar-toggler{
+        display: none;
+    }
+    .navbar-collapse{
+        position: static;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 3rem;
+    }
+    .navbar-nav{
+        list-style-type: none;
+        display: flex;
+        gap: 1.5rem;
+    }
+    .navbar-collapse a{
+        padding: 0;
+    }
+    .search-form{
+        padding: 0;
+    }
+    .search-form button:hover{
+        background-color: var(--second-red);
+    }
+    .triangle{
+        top: 40%;
+        left: 100%;
+    }
+    .drop{
+        position: relative;
+    }
+    .dropdown-menu{
+        list-style-type: none;
+        position: absolute;
+        top: 100%;
+        left: 20%;
+
+        padding: .75rem;
+        margin-bottom: 3rem;
+    }
+    .dropdown-menu li{
+        margin-bottom: 1rem;
+    }
+    .dropdown-menu li:last-child{
+        margin-bottom: 0;
+    }
+    .heading h1{
+        top: 55%;
+        left: 22.5%;
+        
+        font-weight: 700;
+    }
+    .locations{
+        flex-direction: row;
+    }
+    .blog-article article{
+        display: flex;
+        align-items: center;
+        gap: 3rem;
+    }
+    .blog-article article:nth-child(2){
+        flex-direction: row-reverse;
+    }
+    .getConnect form{
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 2rem;
+    }
+    .getConnect input{
+        padding: 0.4rem;
+    }
+    .getConnect label{
+        margin: 0;
+    }
+    .footer-content{
+        display: flex;
+        justify-content: space-between;
+        padding: 1.3rem 0;
+    }
+    footer ul{
+        flex-direction: row;
+        margin-bottom: 0;
+    }
+    footer a:hover{
+        text-decoration: underline;
+    }
+}
