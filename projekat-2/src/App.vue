@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TheFooter from './components/TheFooter.vue'
 import TheNavigation from './components/TheNavigation.vue'
 </script>
 
@@ -6,7 +7,11 @@ import TheNavigation from './components/TheNavigation.vue'
   <div class="app">
     <TheNavigation />
 
-    <RouterView />
+    <div class="container">
+      <RouterView />
+    </div>
+
+    <TheFooter />
   </div>
 </template>
 
@@ -17,10 +22,16 @@ import TheNavigation from './components/TheNavigation.vue'
   box-sizing: border-box;
   font-family: sans-serif;
   font-weight: 400;
+  text-decoration: none;
 }
 .app {
   min-height: 100vh;
   position: relative;
   background-color: #ffffff;
+}
+.container {
+  padding: 100px 20px 0 20px;
+  max-width: 1140px;
+  margin: 0 auto;
 }
 </style>
