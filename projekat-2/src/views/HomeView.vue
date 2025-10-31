@@ -10,7 +10,6 @@
           sa Picsum Photos!
         </p>
         <div class="buttons">
-          <button class="btn primary">Pogledaj proizvode</button>
           <RouterLink :to="{ name: 'products' }" class="btn primary">Pogledaj proizvode</RouterLink>
         </div>
       </div>
