@@ -2,7 +2,9 @@
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { z } from 'zod'
-import { ref } from 'vue'
+import { RepositoryFactory } from '@/repository/RepositoryFactory'
+
+const ProductRepository = RepositoryFactory.products
 
 const schema = z.object({
   name: z
@@ -26,12 +28,21 @@ const [description, descriptionAttrs] = defineField('description')
 const [price, priceAttrs] = defineField('price')
 const [quantity, quantityAttrs] = defineField('quantity')
 
-const submitted = ref(false)
+const createProduct = handleSubmit(async (values, { resetForm }) => {
+  try {
+    const response = await ProductRepository.createProduct(values)
+    console.log(response)
+    if (!response.ok) {
+      throw new Error(`Response status: ${response.status}`)
+    }
 
-const createProduct = handleSubmit((values, { resetForm }) => {
-  alert(JSON.stringify(values, null, 2))
+    const result = await response.json()
+    console.log(result)
 
-  resetForm()
+    resetForm()
+  } catch (error) {
+    console.error(error)
+  }
 })
 </script>
 
@@ -84,10 +95,12 @@ const createProduct = handleSubmit((values, { resetForm }) => {
           />
         </div>
 
-        <button type="submit" :disabled="isSubmitting">Sačuvaj proizvod</button>
+        <button type="submit" :disabled="isSubmitting">
+          {{ isSubmitting ? 'Cuvanje proizvoda...' : 'Dodaj proizvod' }}
+        </button>
       </form>
 
-      <div v-if="submitted" class="success">✅ Uspešno ste dodali proizvod!</div>
+      <!-- <div v-if="submitted" class="success">✅ Uspešno ste dodali proizvod!</div> -->
     </div>
   </div>
 </template>

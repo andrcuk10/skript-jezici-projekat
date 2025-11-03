@@ -1,0 +1,11 @@
+{
+  "products": [
+    {
+      "id": "e584",
+      "name": "Mleko",
+      "description": "Domace mleko sa nase farme",
+      "price": 250,
+      "quantity": 10
+    }
+  ]
+}
