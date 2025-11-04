@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
+import { useToast } from 'vue-toastification'
 import { z } from 'zod'
+
+const toast = useToast()
 
 const loginSchema = z.object({
   username: z
@@ -22,14 +25,20 @@ const [username, usernameAttrs] = defineField('username')
 const [password, passwordAttrs] = defineField('password')
 
 const login = handleSubmit(async (values) => {
-  const myPromise = new Promise((resolve) => {
-    setTimeout(() => {
-      resolve(values)
-    }, 2000)
-  })
+  try {
+    const myPromise = new Promise((resolve, reject) => {
+      setTimeout(() => {
+        reject(values)
+      }, 2000)
+    })
 
-  const result = await myPromise
-  console.log(result)
+    const result = await myPromise
+    toast.success('Successful login')
+    console.log(result)
+  } catch (error) {
+    console.error(error)
+    toast.error('Error occured')
+  }
 })
 </script>
 
