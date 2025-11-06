@@ -3,8 +3,46 @@ import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { z } from 'zod'
 import { RepositoryFactory } from '@/repository/RepositoryFactory'
+import { ref } from 'vue'
+import { useToast } from 'vue-toastification'
+import type { Product } from '@/types/product'
 
 const ProductRepository = RepositoryFactory.products
+
+function getRandomInt(min: number, max: number): number {
+  min = Math.ceil(min)
+  max = Math.floor(max)
+  return Math.floor(Math.random() * (max - min + 1)) + min
+}
+
+const image = ref<string>(
+  'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcAtu_MJr5s8ZPqarl-I9M06w1RTwHOP0iHw&s',
+)
+
+async function fetchImage(): Promise<string | boolean> {
+  try {
+    const response = await fetch(`https://picsum.photos/id/${getRandomInt(0, 1000)}/200`)
+
+    if (!response.ok) return false
+
+    return response.url
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  } catch (error) {
+    return false
+  }
+}
+
+async function productImage() {
+  let img = await fetchImage()
+
+  while (!img) {
+    img = await fetchImage()
+  }
+
+  if (typeof img === 'string') image.value = img
+}
+
+productImage()
 
 const schema = z.object({
   name: z
@@ -28,20 +66,26 @@ const [description, descriptionAttrs] = defineField('description')
 const [price, priceAttrs] = defineField('price')
 const [quantity, quantityAttrs] = defineField('quantity')
 
+const toast = useToast()
+
 const createProduct = handleSubmit(async (values, { resetForm }) => {
   try {
-    const response = await ProductRepository.createProduct(values)
-    console.log(response)
+    const product: Product = { ...values, image: image.value }
+    const response = await ProductRepository.createProduct(product)
+
     if (!response.ok) {
       throw new Error(`Response status: ${response.status}`)
     }
 
     const result = await response.json()
     console.log(result)
+    toast.success('Uspesno dodat prozivod')
 
     resetForm()
+    productImage()
   } catch (error) {
     console.error(error)
+    toast.error('Dogodila se greska. Proizvod nije sacuvan.')
   }
 })
 </script>
@@ -88,11 +132,7 @@ const createProduct = handleSubmit(async (values, { resetForm }) => {
         <!-- Slika -->
         <div class="form-group">
           <label>Slika</label>
-          <img
-            src="https://static.vecteezy.com/system/resources/thumbnails/004/141/669/small/no-photo-or-blank-image-icon-loading-images-or-missing-image-mark-image-not-available-or-image-coming-soon-sign-simple-nature-silhouette-in-frame-isolated-illustration-vector.jpg"
-            alt="Placeholder"
-            class="product-image"
-          />
+          <img :src="image" alt="Placeholder" class="product-image" />
         </div>
 
         <button type="submit" :disabled="isSubmitting">
