@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useAuthStore } from '@/stores/authentication'
 import { onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
@@ -8,6 +9,8 @@ const mobileNav = ref(false)
 const windowWidth = ref(0)
 
 const route = useRoute()
+
+const authStore = useAuthStore()
 
 watch(
   () => route.name,
@@ -59,10 +62,15 @@ onMounted(() => {
         <li><RouterLink class="link" :to="{ name: 'home' }">Home</RouterLink></li>
         <li><RouterLink class="link" :to="{ name: 'newProduct' }">New</RouterLink></li>
         <li><RouterLink class="link" :to="{ name: 'products' }">Products</RouterLink></li>
-        <li><RouterLink class="link" :to="{ name: 'myProfile' }">My Profile</RouterLink></li>
-        <li><RouterLink class="link" :to="{ name: 'login' }">Login</RouterLink></li>
-        <li><RouterLink class="link" :to="{ name: 'register' }">Register</RouterLink></li>
-        <li><button class="logout">Logout</button></li>
+        <template v-if="authStore.isAuthenticated">
+          <li><RouterLink class="link" :to="{ name: 'myProfile' }">My Profile</RouterLink></li>
+          <li>{{ authStore.user.username }}</li>
+          <li><button class="logout">Logout</button></li>
+        </template>
+        <template v-else>
+          <li><RouterLink class="link" :to="{ name: 'login' }">Login</RouterLink></li>
+          <li><RouterLink class="link" :to="{ name: 'register' }">Register</RouterLink></li>
+        </template>
       </ul>
 
       <div class="icon">
@@ -79,10 +87,16 @@ onMounted(() => {
           <li><RouterLink class="link" :to="{ name: 'home' }">Home</RouterLink></li>
           <li><RouterLink class="link" :to="{ name: 'newProduct' }">New</RouterLink></li>
           <li><RouterLink class="link" :to="{ name: 'products' }">Products</RouterLink></li>
-          <li><RouterLink class="link" :to="{ name: 'myProfile' }">My Profile</RouterLink></li>
-          <li><RouterLink class="link" :to="{ name: 'login' }">Login</RouterLink></li>
-          <li><RouterLink class="link" :to="{ name: 'register' }">Register</RouterLink></li>
-          <li><button class="logout">Logout</button></li>
+
+          <template v-if="authStore.isAuthenticated">
+            <li><RouterLink class="link" :to="{ name: 'myProfile' }">My Profile</RouterLink></li>
+            <li>{{ authStore.user.username }}</li>
+            <li><button class="logout">Logout</button></li>
+          </template>
+          <template v-else>
+            <li><RouterLink class="link" :to="{ name: 'login' }">Login</RouterLink></li>
+            <li><RouterLink class="link" :to="{ name: 'register' }">Register</RouterLink></li>
+          </template>
         </ul>
       </Transition>
     </nav>
