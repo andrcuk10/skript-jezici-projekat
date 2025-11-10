@@ -1,6 +1,11 @@
 <script setup lang="ts">
+import { useAuthStore } from '@/stores/authentication'
+import { isApiErrorCommon, type APIErrorCommon } from '@/types/errorApi'
+import type { UserCreationReq } from '@/types/user'
 import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
+import { useRouter } from 'vue-router'
+import { useToast } from 'vue-toastification'
 import z from 'zod'
 
 const registerSchema = toTypedSchema(
@@ -22,7 +27,7 @@ const registerSchema = toTypedSchema(
     }),
 )
 
-const { values, errors, handleSubmit, isSubmitting, defineField } = useForm({
+const { errors, handleSubmit, isSubmitting, defineField } = useForm({
   validationSchema: registerSchema,
 })
 
@@ -30,8 +35,25 @@ const [username, usernameAttrs] = defineField('username')
 const [password, passwordAttrs] = defineField('password')
 const [confirm, confirmAttrs] = defineField('confirm')
 
-const register = handleSubmit((values) => {
-  alert(JSON.stringify(values, null, 2))
+const authStore = useAuthStore()
+const toast = useToast()
+const router = useRouter()
+
+const register = handleSubmit(async (values) => {
+  const registerUser: UserCreationReq = { username: values.username, password: values.password }
+  try {
+    await authStore.register(registerUser)
+
+    toast.success('Successful register')
+    router.push({ name: 'login' })
+  } catch (error) {
+    if (isApiErrorCommon(error)) {
+      const apiError: APIErrorCommon = error as APIErrorCommon
+      toast.error(`Error: ${apiError.code}`)
+    } else {
+      toast.error('Error occured')
+    }
+  }
 })
 </script>
 
@@ -62,8 +84,6 @@ const register = handleSubmit((values) => {
         <button type="submit" :disabled="isSubmitting">
           {{ isSubmitting ? 'Register...' : 'Register' }}
         </button>
-
-        <pre>{{ values }}</pre>
       </form>
     </div>
   </div>

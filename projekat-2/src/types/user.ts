@@ -7,3 +7,8 @@ export interface SignUser {
   username: string
   user_id: string
 }
+
+export type UserCreationReq = {
+  username: string
+  password: string
+}

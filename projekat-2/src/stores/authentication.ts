@@ -1,4 +1,4 @@
-import type { SignUser, UserLogin } from '@/types/user'
+import type { SignUser, UserCreationReq, UserLogin } from '@/types/user'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { RepositoryFactory } from '@/repository/RepositoryFactory'
@@ -21,7 +21,6 @@ export const useAuthStore = defineStore('authentication', () => {
 
   async function login(user: UserLogin) {
     try {
-      console.log('nesto se cudno desava u login')
       const response = await userRepository.userLogin(user)
 
       if (!response.ok) {
@@ -40,6 +39,14 @@ export const useAuthStore = defineStore('authentication', () => {
     }
   }
 
+  async function register(user: UserCreationReq) {
+    try {
+      await userRepository.userRegister(user)
+    } catch (error) {
+      throw error
+    }
+  }
+
   type Payload = {
     user_id: string
     username: string
@@ -52,13 +59,11 @@ export const useAuthStore = defineStore('authentication', () => {
     if (!token) return
 
     const payload = token.split('.')[1]
-    console.log(payload)
 
     if (typeof payload === 'string') {
       const stringInfo = base64URLdecode(payload)
 
       const userInfo: Payload = JSON.parse(stringInfo)
-      console.log(userInfo)
 
       const setUser: SignUser = { user_id: userInfo.user_id, username: userInfo.username }
       user.value = setUser
@@ -88,5 +93,5 @@ export const useAuthStore = defineStore('authentication', () => {
     localStorage.removeItem('token')
   }
 
-  return { user, isAuthenticated, getUserInfo, logout, login }
+  return { user, isAuthenticated, getUserInfo, logout, login, register }
 })
