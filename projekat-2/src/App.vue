@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import TheFooter from './components/TheFooter.vue'
 import TheNavigation from './components/TheNavigation.vue'
+import { useAuthStore } from './stores/authentication'
+
+const authStore = useAuthStore()
+// take info about user if token is saved in localStorage
+authStore.getUserInfo()
 </script>
 
 <template>
