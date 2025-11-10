@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/authentication'
 import { onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { useToast } from 'vue-toastification'
 
 const scrolledNav = ref(false)
 const mobile = ref(false)
@@ -9,7 +10,8 @@ const mobileNav = ref(false)
 const windowWidth = ref(0)
 
 const route = useRoute()
-
+const router = useRouter()
+const toast = useToast()
 const authStore = useAuthStore()
 
 watch(
@@ -44,6 +46,13 @@ function scrollNav() {
   }
 }
 
+function logout() {
+  authStore.logout()
+
+  toast.success(`Logged out`)
+  router.push({ name: 'home' })
+}
+
 onMounted(() => {
   window.addEventListener('resize', checkWindow)
   window.addEventListener('scroll', scrollNav)
@@ -65,7 +74,7 @@ onMounted(() => {
         <template v-if="authStore.isAuthenticated">
           <li><RouterLink class="link" :to="{ name: 'myProfile' }">My Profile</RouterLink></li>
           <li>{{ authStore.user.username }}</li>
-          <li><button class="logout">Logout</button></li>
+          <li><button class="logout" @click="logout">Logout</button></li>
         </template>
         <template v-else>
           <li><RouterLink class="link" :to="{ name: 'login' }">Login</RouterLink></li>
@@ -91,7 +100,7 @@ onMounted(() => {
           <template v-if="authStore.isAuthenticated">
             <li><RouterLink class="link" :to="{ name: 'myProfile' }">My Profile</RouterLink></li>
             <li>{{ authStore.user.username }}</li>
-            <li><button class="logout">Logout</button></li>
+            <li><button class="logout" @click="logout">Logout</button></li>
           </template>
           <template v-else>
             <li><RouterLink class="link" :to="{ name: 'login' }">Login</RouterLink></li>

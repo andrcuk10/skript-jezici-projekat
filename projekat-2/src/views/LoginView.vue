@@ -1,9 +1,14 @@
 <script setup lang="ts">
+import { useAuthStore } from '@/stores/authentication'
 import { toTypedSchema } from '@vee-validate/zod'
 import { useForm } from 'vee-validate'
+import { useRouter } from 'vue-router'
 import { useToast } from 'vue-toastification'
 import { z } from 'zod'
+import { isApiErrorCommon, type APIErrorCommon } from '@/types/errorApi'
 
+const authStore = useAuthStore()
+const router = useRouter()
 const toast = useToast()
 
 const loginSchema = z.object({
@@ -17,7 +22,7 @@ const loginSchema = z.object({
     .max(128, 'Password ne sme imati vise od 128 karaktera'),
 })
 
-const { values, errors, handleSubmit, isSubmitting, defineField } = useForm({
+const { errors, handleSubmit, isSubmitting, defineField } = useForm({
   validationSchema: toTypedSchema(loginSchema),
 })
 
@@ -26,18 +31,17 @@ const [password, passwordAttrs] = defineField('password')
 
 const login = handleSubmit(async (values) => {
   try {
-    const myPromise = new Promise((resolve, reject) => {
-      setTimeout(() => {
-        reject(values)
-      }, 2000)
-    })
+    await authStore.login(values)
 
-    const result = await myPromise
     toast.success('Successful login')
-    console.log(result)
+    router.push({ name: 'home' })
   } catch (error) {
-    console.error(error)
-    toast.error('Error occured')
+    if (isApiErrorCommon(error)) {
+      const apiError: APIErrorCommon = error as APIErrorCommon
+      toast.error(`Error: ${apiError.code}`)
+    } else {
+      toast.error('Error occured')
+    }
   }
 })
 </script>
@@ -59,8 +63,6 @@ const login = handleSubmit(async (values) => {
           <input id="password" type="password" v-model="password" v-bind="passwordAttrs" />
           <span class="error" v-if="errors.password">{{ errors.password }}</span>
         </div>
-
-        <pre>{{ values }}</pre>
 
         <button type="submit" :disabled="isSubmitting">
           {{ isSubmitting ? 'Login...' : 'Login' }}

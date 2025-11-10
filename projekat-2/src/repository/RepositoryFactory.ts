@@ -1,7 +1,9 @@
 import ProductRepository from './ProductRepository'
+import UserRepository from './UserRepository'
 
 export const RepositoryFactory = {
   products: ProductRepository,
+  users: UserRepository,
 }
 
 // export const RepositoryFactory = {

@@ -4,6 +4,10 @@ export type APIErrorCommon = {
   extra?: []
 }
 
+export function isApiErrorCommon(error: unknown): error is APIErrorCommon {
+  return typeof error === 'object' && error !== null && 'failed' in error && 'code' in error
+}
+
 type ErrorCode =
   | 'DUPLICATE_USERNAME'
   | 'BAD_IMAGE_DATA'
