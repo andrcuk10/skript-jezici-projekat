@@ -73,7 +73,12 @@ onMounted(() => {
         <li><RouterLink class="link" :to="{ name: 'products' }">Products</RouterLink></li>
         <template v-if="authStore.isAuthenticated">
           <li><RouterLink class="link" :to="{ name: 'myProfile' }">My Profile</RouterLink></li>
-          <li>{{ authStore.user.username }}</li>
+          <li>
+            <span class="username"
+              >Welcome, <strong>{{ authStore.user.username }}</strong></span
+            >
+          </li>
+
           <li><button class="logout" @click="logout">Logout</button></li>
         </template>
         <template v-else>
@@ -99,7 +104,12 @@ onMounted(() => {
 
           <template v-if="authStore.isAuthenticated">
             <li><RouterLink class="link" :to="{ name: 'myProfile' }">My Profile</RouterLink></li>
-            <li>{{ authStore.user.username }}</li>
+            <li>
+              <span class="username link"
+                >Welcome, <strong>{{ authStore.user.username }}</strong></span
+              >
+            </li>
+
             <li><button class="logout" @click="logout">Logout</button></li>
           </template>
           <template v-else>
@@ -156,6 +166,10 @@ li {
 .link:hover {
   color: #102863;
   border-color: #102863;
+}
+
+.username {
+  text-transform: none;
 }
 
 .logout {
