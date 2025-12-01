@@ -1,9 +1,9 @@
 interface Product {
-  name: string
+  title: string
   description: string
   price: number
   quantity: number
-  image: string
+  image_url: string
 }
 
 export type { Product }

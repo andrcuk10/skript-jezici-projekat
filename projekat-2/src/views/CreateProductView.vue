@@ -2,12 +2,12 @@
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { z } from 'zod'
-import { RepositoryFactory } from '@/repository/RepositoryFactory'
+
 import { ref } from 'vue'
 import { useToast } from 'vue-toastification'
 import type { Product } from '@/types/product'
-
-const ProductRepository = RepositoryFactory.products
+import { useProductStore } from '@/stores/product'
+import { isApiErrorCommon, type APIErrorCommon } from '@/types/errorApi'
 
 function getRandomInt(min: number, max: number): number {
   min = Math.ceil(min)
@@ -45,7 +45,7 @@ async function productImage() {
 productImage()
 
 const schema = z.object({
-  name: z
+  title: z
     .string()
     .min(3, 'Naziv proizvoda mora imati najmanje 3 karaktera.')
     .max(50, 'Naziv proizvoda ne može imati više od 50 karaktera.'),
@@ -61,31 +61,31 @@ const { errors, handleSubmit, isSubmitting, defineField } = useForm({
   validationSchema: toTypedSchema(schema),
 })
 
-const [name, nameAttrs] = defineField('name')
+const [name, nameAttrs] = defineField('title')
 const [description, descriptionAttrs] = defineField('description')
 const [price, priceAttrs] = defineField('price')
 const [quantity, quantityAttrs] = defineField('quantity')
 
 const toast = useToast()
+const productStore = useProductStore()
 
 const createProduct = handleSubmit(async (values, { resetForm }) => {
   try {
-    const product: Product = { ...values, image: image.value }
-    const response = await ProductRepository.createProduct(product)
+    const product: Product = { ...values, image_url: image.value }
+    const token = localStorage.getItem('token')
+    await productStore.saveProduct(product, token)
 
-    if (!response.ok) {
-      throw new Error(`Response status: ${response.status}`)
-    }
-
-    const result = await response.json()
-    console.log(result)
-    toast.success('Uspesno dodat prozivod')
+    toast.success('Successful added product')
 
     resetForm()
     productImage()
   } catch (error) {
-    console.error(error)
-    toast.error('Dogodila se greska. Proizvod nije sacuvan.')
+    if (isApiErrorCommon(error)) {
+      const apiError: APIErrorCommon = error as APIErrorCommon
+      toast.error(`Error: ${apiError.code}`)
+    } else {
+      toast.error('Error occured')
+    }
   }
 })
 </script>
@@ -100,7 +100,7 @@ const createProduct = handleSubmit(async (values, { resetForm }) => {
         <div class="form-group">
           <label for="name">Naziv proizvoda</label>
           <input id="name" type="text" v-model="name" v-bind="nameAttrs" />
-          <span class="error" v-if="errors.name">{{ errors.name }}</span>
+          <span class="error" v-if="errors.title">{{ errors.title }}</span>
         </div>
 
         <!-- Opis proizvoda -->
