@@ -1,7 +1,18 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import DisplayProducts from '@/components/DisplayProducts.vue'
+import LoadingIndicator from '@/components/LoadingIndicator.vue'
+</script>
 
 <template>
-  <h1>Products View</h1>
+  <Suspense :timeout="0">
+    <template #default>
+      <DisplayProducts />
+    </template>
+
+    <template #fallback>
+      <LoadingIndicator />
+    </template>
+  </Suspense>
 </template>
 
 <style scoped></style>

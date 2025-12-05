@@ -1,10 +1,16 @@
 import { defineStore } from 'pinia'
-import type { Product } from '@/types/product'
+import type { ProductDto, Product, ProductQuery } from '@/types/product'
 import { RepositoryFactory } from '@/repository/RepositoryFactory'
 import type { APIErrorCommon } from '@/types/errorApi'
+import { ref } from 'vue'
+import type { ProductListingPage } from '@/types/reponseApi'
 
 export const useProductStore = defineStore('product', () => {
   const ProductRepository = RepositoryFactory.products
+  const products = ref<ProductDto[]>([])
+  const total = ref<number>(0)
+  const page = ref<number>(1)
+  const limit = ref<number>(10)
 
   async function saveProduct(product: Product, token: string | null) {
     try {
@@ -22,5 +28,27 @@ export const useProductStore = defineStore('product', () => {
     }
   }
 
-  return { saveProduct }
+  async function getProducts(params?: ProductQuery) {
+    try {
+      const response = await ProductRepository.getProducts(params)
+
+      if (!response.ok) {
+        const errorResult: APIErrorCommon = await response.json()
+
+        throw errorResult
+      }
+
+      if (params?.page) {
+        page.value = params.page
+      }
+
+      const result: ProductListingPage = await response.json()
+      products.value = result.products
+      total.value = result.total
+    } catch (error) {
+      throw error
+    }
+  }
+
+  return { products, total, page, limit, saveProduct, getProducts }
 })

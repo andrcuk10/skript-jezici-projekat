@@ -1,5 +1,6 @@
-import type { Product } from '@/types/product'
+import type { Product, ProductQuery } from '@/types/product'
 import baseDomain from './Repository'
+import { buildQuery } from '@/utils/queryBuilder'
 
 const resource = 'products'
 const api = `${baseDomain}/${resource}`
@@ -16,8 +17,15 @@ function createProduct(payload: Product, token: string | null): Promise<Response
   })
 }
 
-function getProducts(): Promise<Response> {
-  return fetch(api, {
+function getProducts(params?: ProductQuery): Promise<Response> {
+  let url = api
+
+  if (params) {
+    const queryString = buildQuery(params)
+    url += '?' + queryString
+  }
+
+  return fetch(url, {
     method: 'GET',
   })
 }

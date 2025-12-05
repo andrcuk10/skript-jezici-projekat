@@ -1,3 +1,5 @@
+import type { ProductDto } from './product'
+
 export type LoginRes = {
   failed: false
   token: string
@@ -11,4 +13,9 @@ export type UserCreationRes = {
 export type NewProductRes = {
   failed: false
   product_id: string
+}
+
+export type ProductListingPage = {
+  products: ProductDto[]
+  total: number
 }
