@@ -12,6 +12,10 @@ export const useProductStore = defineStore('product', () => {
   const page = ref<number>(1)
   const limit = ref<number>(10)
 
+  const changePage = (newPage: number) => {
+    page.value = newPage
+  }
+
   async function saveProduct(product: Product, token: string | null) {
     try {
       const response = await ProductRepository.createProduct(product, token)
@@ -30,7 +34,12 @@ export const useProductStore = defineStore('product', () => {
 
   async function getProducts(params?: ProductQuery) {
     try {
-      const response = await ProductRepository.getProducts(params)
+      const preparedParams: ProductQuery = {
+        ...params,
+        limit: limit.value,
+        page: page.value,
+      }
+      const response = await ProductRepository.getProducts(preparedParams)
 
       if (!response.ok) {
         const errorResult: APIErrorCommon = await response.json()
@@ -50,5 +59,5 @@ export const useProductStore = defineStore('product', () => {
     }
   }
 
-  return { products, total, page, limit, saveProduct, getProducts }
+  return { products, total, page, limit, saveProduct, getProducts, changePage }
 })

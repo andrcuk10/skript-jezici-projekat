@@ -2,7 +2,7 @@
 import { useProductStore } from '@/stores/product'
 import { isApiErrorCommon, type APIErrorCommon } from '@/types/errorApi'
 import type { ProductDto } from '@/types/product'
-import { defineProps } from 'vue'
+import { useRouter } from 'vue-router'
 import { useToast } from 'vue-toastification'
 
 const props = defineProps<{
@@ -15,6 +15,7 @@ function formatDate(date: string) {
 
 const productStore = useProductStore()
 const toast = useToast()
+const router = useRouter()
 
 async function creatorProducts() {
   try {
@@ -28,16 +29,29 @@ async function creatorProducts() {
     }
   }
 }
+
+function openProduct(id: string) {
+  router.push({
+    name: 'product',
+    params: { id: id },
+  })
+}
 </script>
 
 <template>
   <div class="product-card">
-    <img :src="product.image_url" alt="product image" class="product-image" />
+    <img
+      :src="product.image_url"
+      alt="product image"
+      class="product-image"
+      @click="openProduct(product.product_id)"
+    />
 
     <h3 class="title">{{ product.title }}</h3>
 
-    <p class="creator" @click="creatorProducts">
-      Uploaded by <strong>{{ product.creator.username }}</strong>
+    <p class="creator">
+      Uploaded by
+      <strong class="creator-name" @click="creatorProducts">{{ product.creator.username }}</strong>
     </p>
 
     <p class="date">Created: {{ formatDate(product.created_at) }}</p>
@@ -65,6 +79,7 @@ async function creatorProducts() {
   aspect-ratio: 1 / 1;
   object-fit: cover;
   border-radius: 10px;
+  cursor: pointer;
 }
 
 .title {
@@ -72,7 +87,7 @@ async function creatorProducts() {
   font-weight: 600;
 }
 
-.creator {
+.creator-name {
   cursor: pointer;
 }
 

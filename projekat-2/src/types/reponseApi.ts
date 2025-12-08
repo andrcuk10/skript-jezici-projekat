@@ -19,3 +19,8 @@ export type ProductListingPage = {
   products: ProductDto[]
   total: number
 }
+
+export type GetProductRes = {
+  failed: false
+  product: ProductDto
+}

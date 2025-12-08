@@ -5,9 +5,7 @@ import LoadingIndicator from '@/components/LoadingIndicator.vue'
 
 <template>
   <Suspense :timeout="0">
-    <template #default>
-      <DisplayProducts />
-    </template>
+    <DisplayProducts />
 
     <template #fallback>
       <LoadingIndicator />

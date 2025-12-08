@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useProductStore } from '@/stores/product'
-import ProductComponent from './ProductComponent.vue'
+import ProductComponent from './ProductCard.vue'
 import PaginationComponent from './PaginationComponent.vue'
 // import SliderBar from './SliderBar.vue'
 
@@ -16,8 +16,8 @@ try {
 }
 
 function changePage(newPage: number) {
-  productStore.page = newPage
-  productStore.getProducts({ page: newPage })
+  productStore.changePage(newPage)
+  productStore.getProducts()
 }
 </script>
 
