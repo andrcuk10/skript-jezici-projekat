@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useProductStore } from '@/stores/product'
-import ProductComponent from './ProductCard.vue'
+import ProductCard from './ProductCard.vue'
 import PaginationComponent from './PaginationComponent.vue'
-// import SliderBar from './SliderBar.vue'
+import SliderBar from './SliderBar.vue'
 
 const productStore = useProductStore()
 
@@ -22,7 +22,7 @@ function changePage(newPage: number) {
 </script>
 
 <template>
-  <!-- <SliderBar /> -->
+  <SliderBar />
   <PaginationComponent
     :total="productStore.total"
     :limit="productStore.limit"
@@ -36,7 +36,7 @@ function changePage(newPage: number) {
 
     <!-- Ako ima proizvoda -->
     <div v-else class="grid-wrapper">
-      <ProductComponent
+      <ProductCard
         v-for="product in productStore.products"
         :key="product.product_id"
         :product="product"

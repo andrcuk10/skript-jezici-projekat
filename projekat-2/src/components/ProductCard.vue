@@ -19,7 +19,7 @@ const router = useRouter()
 
 async function creatorProducts() {
   try {
-    await productStore.getProducts({ creator: props.product.creator.user_id, page: 1 })
+    await productStore.userProducts(props.product.creator.user_id)
   } catch (error) {
     if (isApiErrorCommon(error)) {
       const apiError: APIErrorCommon = error as APIErrorCommon

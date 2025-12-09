@@ -1,38 +1,57 @@
 <script setup lang="ts">
 import { useAuthStore } from '@/stores/authentication'
-// import { useProductStore } from '@/stores/product'
-import { ref } from 'vue'
+import { useProductStore } from '@/stores/product'
+import { isApiErrorCommon, type APIErrorCommon } from '@/types/errorApi'
+import { useToast } from 'vue-toastification'
 
-// const productStore = useProductStore()
+const productStore = useProductStore()
 const authStore = useAuthStore()
-const showingMine = ref(false)
+const toast = useToast()
 
-function toggle() {
-  showingMine.value = !showingMine.value
-}
+productStore.setProductsToAll()
 
-function showAll() {
-  if (authStore.isAuthenticated) {
-    toggle()
+async function getAllProducts() {
+  try {
+    await productStore.allProducts()
+  } catch (error) {
+    if (isApiErrorCommon(error)) {
+      const apiError: APIErrorCommon = error as APIErrorCommon
+      toast.error(`Error: ${apiError.code}`)
+    } else {
+      toast.error('Error occured')
+    }
   }
 }
 
-function showMine() {
-  toggle()
+async function getMineProducts() {
+  try {
+    await productStore.mineProducts()
+  } catch (error) {
+    if (isApiErrorCommon(error)) {
+      const apiError: APIErrorCommon = error as APIErrorCommon
+      toast.error(`Error: ${apiError.code}`)
+    } else {
+      toast.error('Error occured')
+    }
+  }
 }
 </script>
 
 <template>
-  <div class="filter-container">
-    <button class="filter-btn" :class="{ active: !showingMine }" @click="showAll()">
-      All Products
+  <div class="filter-wrapper">
+    <button
+      class="filter-btn"
+      :class="{ active: productStore.selectedProducts === 'all' }"
+      @click="getAllProducts"
+    >
+      All
     </button>
 
     <button
       v-if="authStore.isAuthenticated"
       class="filter-btn"
-      :class="{ active: showingMine }"
-      @click="showMine()"
+      :class="{ active: productStore.selectedProducts === 'mine' }"
+      @click="getMineProducts"
     >
       My Products
     </button>
@@ -40,38 +59,31 @@ function showMine() {
 </template>
 
 <style scoped>
-.filter-container {
+.filter-wrapper {
   display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin: 0 auto 25px auto;
+  gap: 16px;
+  padding: 20px 0;
 }
 
 .filter-btn {
   padding: 10px 22px;
+  font-size: 16px;
+  border-radius: 10px;
+  border: 2px solid #d0d0d0;
   background: #f3f3f3;
-  color: #555;
-  border: none;
-  border-radius: 25px;
-  font-size: 15px;
-  font-weight: 600;
   cursor: pointer;
-  transition:
-    background 0.25s,
-    color 0.25s,
-    transform 0.15s;
-  box-shadow: 0px 3px 10px rgba(0, 0, 0, 0.07);
+  transition: all 0.25s ease;
+  color: #333;
 }
 
-/* hover efekat */
 .filter-btn:hover {
-  background: #e5e5e5;
-  transform: translateY(-1px);
+  background: #e7e7e7;
 }
 
-/* aktivno dugme */
 .filter-btn.active {
-  background: #3b82f6;
+  background: #4a76e8;
+  border-color: #4a76e8;
   color: white;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
 }
 </style>
