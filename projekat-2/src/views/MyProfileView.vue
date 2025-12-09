@@ -1,7 +1,14 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import DisplayOrders from '@/components/DisplayOrders.vue'
+import LoadingIndicator from '@/components/LoadingIndicator.vue'
+</script>
 
 <template>
-  <h1>MyProgile View</h1>
-</template>
+  <Suspense>
+    <DisplayOrders />
 
-<style scoped></style>
+    <template #fallback>
+      <LoadingIndicator />
+    </template>
+  </Suspense>
+</template>

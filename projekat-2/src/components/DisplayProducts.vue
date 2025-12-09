@@ -3,16 +3,24 @@ import { useProductStore } from '@/stores/product'
 import ProductCard from './ProductCard.vue'
 import PaginationComponent from './PaginationComponent.vue'
 import SliderBar from './SliderBar.vue'
+import { isApiErrorCommon, type APIErrorCommon } from '@/types/errorApi'
+import { useToast } from 'vue-toastification'
 
 const productStore = useProductStore()
+const toast = useToast()
 
 try {
   await productStore.getProducts({
     page: productStore.page,
     limit: productStore.limit,
   })
-} catch (e) {
-  console.log(e)
+} catch (error) {
+  if (isApiErrorCommon(error)) {
+    const apiError: APIErrorCommon = error as APIErrorCommon
+    toast.error(`Error: ${apiError.code}`)
+  } else {
+    toast.error('Error occured')
+  }
 }
 
 function changePage(newPage: number) {
