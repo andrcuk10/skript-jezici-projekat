@@ -6,6 +6,8 @@ type Product = {
   image_url: string
 }
 
+type PartialProduct = Partial<Product>
+
 type ProductDto = Product & {
   product_id: string
   creator: {
@@ -24,4 +26,4 @@ export type ProductQuery = {
   older_first?: boolean
 }
 
-export type { Product, ProductDto }
+export type { Product, ProductDto, PartialProduct }

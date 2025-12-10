@@ -41,3 +41,11 @@ export type OrdersListingPage = {
   orders: OrderDto[]
   total: number
 }
+
+export type DeleteProductRes = {
+  failed: false
+}
+
+export type UpdateProductRes = {
+  failed: false
+}

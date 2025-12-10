@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import type { ProductDto, Product, ProductQuery } from '@/types/product'
+import type { ProductDto, Product, ProductQuery, PartialProduct } from '@/types/product'
 import { RepositoryFactory } from '@/repository/RepositoryFactory'
 import type { APIErrorCommon } from '@/types/errorApi'
 import { ref } from 'vue'
@@ -113,6 +113,54 @@ export const useProductStore = defineStore('product', () => {
     }
   }
 
+  function deleteProductLocal(id: string) {
+    products.value = products.value.filter((p) => p.product_id !== id)
+  }
+
+  async function deleteProduct(id: string) {
+    try {
+      const response = await ProductRepository.deleteProduct(id)
+
+      if (!response.ok) {
+        const errorResult: APIErrorCommon = await response.json()
+
+        throw errorResult
+      }
+
+      await response.json()
+
+      deleteProductLocal(id)
+    } catch (error) {
+      throw error
+    }
+  }
+
+  function updateProductLocaly(id: string, product: PartialProduct) {
+    const index = products.value.findIndex((p) => p.product_id === id)
+
+    if (index !== -1) {
+      Object.assign(products.value[index]!, product)
+    }
+  }
+
+  async function updateProduct(id: string, product: PartialProduct) {
+    try {
+      const response = await ProductRepository.updateProduct(id, product)
+
+      if (!response.ok) {
+        const errorResult: APIErrorCommon = await response.json()
+
+        throw errorResult
+      }
+
+      await response.json()
+
+      updateProductLocaly(id, product)
+    } catch (error) {
+      throw error
+    }
+  }
+
   return {
     products,
     total,
@@ -126,5 +174,7 @@ export const useProductStore = defineStore('product', () => {
     mineProducts,
     userProducts,
     setProductsToAll,
+    deleteProduct,
+    updateProduct,
   }
 })

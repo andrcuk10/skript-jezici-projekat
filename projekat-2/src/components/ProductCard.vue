@@ -4,6 +4,9 @@ import { isApiErrorCommon, type APIErrorCommon } from '@/types/errorApi'
 import type { ProductDto } from '@/types/product'
 import { useRouter } from 'vue-router'
 import { useToast } from 'vue-toastification'
+import DialogButton from './DialogButton.vue'
+import { useAuthStore } from '@/stores/authentication'
+import { ref } from 'vue'
 
 const props = defineProps<{
   product: ProductDto
@@ -14,8 +17,11 @@ function formatDate(date: string) {
 }
 
 const productStore = useProductStore()
+const authStore = useAuthStore()
 const toast = useToast()
 const router = useRouter()
+
+const updatedTitle = ref(props.product.title)
 
 async function creatorProducts() {
   try {
@@ -36,6 +42,34 @@ function openProduct(id: string) {
     params: { id: id },
   })
 }
+
+async function updateProduct() {
+  try {
+    await productStore.updateProduct(props.product.product_id, { title: updatedTitle.value })
+    toast.success('You have successfully updated the product')
+  } catch (error) {
+    if (isApiErrorCommon(error)) {
+      const apiError: APIErrorCommon = error as APIErrorCommon
+      toast.error(`Error: ${apiError.code}`)
+    } else {
+      toast.error('Error occured')
+    }
+  }
+}
+
+async function deleteProduct() {
+  try {
+    await productStore.deleteProduct(props.product.product_id)
+    toast.success('You have successfully deleted the product')
+  } catch (error) {
+    if (isApiErrorCommon(error)) {
+      const apiError: APIErrorCommon = error as APIErrorCommon
+      toast.error(`Error: ${apiError.code}`)
+    } else {
+      toast.error('Error occured')
+    }
+  }
+}
 </script>
 
 <template>
@@ -55,6 +89,26 @@ function openProduct(id: string) {
     </p>
 
     <p class="date">Created: {{ formatDate(product.created_at) }}</p>
+
+    <div class="actions" v-if="authStore.user.user_id === product.creator.user_id">
+      <DialogButton @handleConfirm="updateProduct()">
+        <template v-slot:icon>✏️</template>
+        <template #title> Update product title </template>
+        <template #body>
+          <div class="form-group">
+            <label for="title">Username</label>
+            <input id="title" type="text" v-model="updatedTitle" />
+          </div>
+        </template>
+        <template #buttonText> Update </template>
+      </DialogButton>
+      <DialogButton @handleConfirm="deleteProduct">
+        <template v-slot:icon>🗑️</template>
+        <template #title> Delete Product </template>
+        <template #body> Are you sure you want to delete this product? </template>
+        <template #buttonText> Yes, delete </template>
+      </DialogButton>
+    </div>
   </div>
 </template>
 
@@ -68,6 +122,9 @@ function openProduct(id: string) {
   flex-direction: column;
   gap: 8px;
   transition: transform 0.15s ease;
+
+  position: relative;
+  padding-bottom: 40px;
 }
 
 .product-card:hover {
@@ -95,5 +152,14 @@ function openProduct(id: string) {
 .date {
   font-size: 14px;
   color: #555;
+}
+
+/* actions */
+.actions {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  display: flex;
+  gap: 10px;
 }
 </style>
