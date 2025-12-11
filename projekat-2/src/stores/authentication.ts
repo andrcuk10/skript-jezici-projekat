@@ -4,6 +4,8 @@ import { computed, ref } from 'vue'
 import { RepositoryFactory } from '@/repository/RepositoryFactory'
 import type { LoginRes } from '@/types/reponseApi'
 import type { APIErrorCommon } from '@/types/errorApi'
+import { useOrderStore } from './order'
+import { useProductStore } from './product'
 
 const nullUser: SignUser = {
   username: '',
@@ -11,6 +13,8 @@ const nullUser: SignUser = {
 }
 
 export const useAuthStore = defineStore('authentication', () => {
+  const orderStore = useOrderStore()
+  const productStore = useProductStore()
   const user = ref<SignUser>(nullUser)
 
   const userRepository = RepositoryFactory.users
@@ -89,6 +93,9 @@ export const useAuthStore = defineStore('authentication', () => {
 
   function logout() {
     user.value = nullUser
+
+    orderStore.logout()
+    productStore.logout()
 
     localStorage.removeItem('token')
   }

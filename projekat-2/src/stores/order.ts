@@ -54,6 +54,13 @@ export const useOrderStore = defineStore('order', () => {
     page.value = newPage
   }
 
+  function logout() {
+    page.value = 1
+    orders.value = []
+    total.value = 0
+    limit.value = 10
+  }
+
   return {
     orders,
     total,
@@ -62,5 +69,6 @@ export const useOrderStore = defineStore('order', () => {
     getOrders,
     changePage,
     createOrder,
+    logout,
   }
 })

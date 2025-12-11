@@ -40,8 +40,11 @@ function changePage(newPage: number) {
       @page-change="(newPage) => changePage(newPage)"
     />
 
-    <div class="orders-grid">
+    <div class="orders-grid" v-if="orderStore.orders.length > 0">
       <OrderCard v-for="order in orderStore.orders" :key="order.order_id" :order="order" />
+    </div>
+    <div class="empty-orders" v-else>
+      <p>You don't have any orders yet.</p>
     </div>
   </div>
 </template>
@@ -66,5 +69,9 @@ function changePage(newPage: number) {
   gap: 20px;
   max-width: 1200px;
   margin: 0 auto;
+}
+
+.empty-orders {
+  text-align: center;
 }
 </style>

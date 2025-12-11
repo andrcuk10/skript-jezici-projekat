@@ -6,9 +6,8 @@ import { ref } from 'vue'
 import type { ProductListingPage } from '@/types/reponseApi'
 import { useAuthStore } from './authentication'
 
-const authStore = useAuthStore()
-
 export const useProductStore = defineStore('product', () => {
+  const authStore = useAuthStore()
   const ProductRepository = RepositoryFactory.products
   const products = ref<ProductDto[]>([])
   const total = ref<number>(0)
@@ -161,6 +160,14 @@ export const useProductStore = defineStore('product', () => {
     }
   }
 
+  function logout() {
+    products.value = []
+    total.value = 0
+    page.value = 1
+    limit.value = 10
+    selectedProducts.value = null
+  }
+
   return {
     products,
     total,
@@ -176,5 +183,6 @@ export const useProductStore = defineStore('product', () => {
     setProductsToAll,
     deleteProduct,
     updateProduct,
+    logout,
   }
 })
