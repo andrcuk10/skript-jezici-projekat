@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import LoadingIndicator from '@/components/LoadingIndicator.vue'
+import ProductForm from '@/components/ProductForm.vue'
 import { RepositoryFactory } from '@/repository/RepositoryFactory'
 import { useAuthStore } from '@/stores/authentication'
 import { useOrderStore } from '@/stores/order'
 import { isApiErrorCommon, type APIErrorCommon } from '@/types/errorApi'
 import type { BaseOrderDto } from '@/types/order'
-import type { ProductDto } from '@/types/product'
+import type { Product, ProductDto } from '@/types/product'
 import type { GetProductRes } from '@/types/reponseApi'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
@@ -20,6 +21,7 @@ const toast = useToast()
 const loading = ref<boolean>(true)
 const product = ref<ProductDto>()
 const quantity = ref<number>(0)
+const editing = ref<boolean>(false)
 const canBuy = computed(() => {
   if (product.value?.quantity !== undefined) {
     return product.value?.quantity >= quantity.value
@@ -39,6 +41,13 @@ async function orderProduct() {
     try {
       await orderStore.createOrder(order)
 
+      if (product.value?.quantity !== undefined) {
+        const newQuantity = product.value?.quantity - quantity.value
+        product.value = {
+          ...product.value,
+          quantity: newQuantity,
+        }
+      }
       toast.success('Successful created order')
     } catch (error) {
       if (isApiErrorCommon(error)) {
@@ -49,6 +58,19 @@ async function orderProduct() {
       }
     }
   }
+}
+
+function toggleEditing() {
+  editing.value = !editing.value
+}
+
+function productUpdated(updatedProduct: Product) {
+  product.value = {
+    ...product.value,
+    ...updatedProduct,
+  } as ProductDto
+
+  toggleEditing()
 }
 
 onMounted(async () => {
@@ -63,9 +85,13 @@ onMounted(async () => {
 
       const result: GetProductRes = await response.json()
       product.value = result.product
-      console.log(result)
-    } catch (e) {
-      console.error(e)
+    } catch (error) {
+      if (isApiErrorCommon(error)) {
+        const apiError: APIErrorCommon = error as APIErrorCommon
+        toast.error(`Error: ${apiError.code}`)
+      } else {
+        toast.error('Error occured')
+      }
     } finally {
       loading.value = false
     }
@@ -126,6 +152,14 @@ onMounted(async () => {
 
           <p v-if="!canBuy" class="error-message">You cannot buy more than available stock.</p>
         </div>
+        <div v-else>
+          <button @click="toggleEditing" class="edit-btn">
+            {{ editing ? 'Cancel edit' : 'Edit product' }}
+          </button>
+
+          <!-- Forma se prikazuje samo ako je editing = true -->
+          <ProductForm v-if="editing" :product="product" @product-updated="productUpdated" />
+        </div>
       </div>
     </div>
   </div>
@@ -154,7 +188,7 @@ onMounted(async () => {
 
 .image-wrapper {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
 }
 
@@ -259,6 +293,22 @@ onMounted(async () => {
   color: #e74c3c;
   margin-top: 6px;
   font-size: 14px;
+}
+
+.edit-btn {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: none;
+  font-size: 14px;
+  background-color: #3498db;
+  color: white;
+  cursor: pointer;
+  transition: 0.25s ease;
+  margin-bottom: 12px;
+}
+
+.edit-btn:hover {
+  background-color: #2980b9;
 }
 
 /* Responsive */

@@ -2,12 +2,17 @@
 import { useForm } from 'vee-validate'
 import { toTypedSchema } from '@vee-validate/zod'
 import { z } from 'zod'
-
 import { ref } from 'vue'
 import { useToast } from 'vue-toastification'
-import type { Product } from '@/types/product'
+import type { Product, ProductDto } from '@/types/product'
 import { useProductStore } from '@/stores/product'
 import { isApiErrorCommon, type APIErrorCommon } from '@/types/errorApi'
+
+const props = defineProps<{
+  product: ProductDto
+}>()
+
+const emit = defineEmits(['productUpdated'])
 
 function getRandomInt(min: number, max: number): number {
   min = Math.ceil(min)
@@ -15,9 +20,7 @@ function getRandomInt(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min
 }
 
-const image = ref<string>(
-  'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcAtu_MJr5s8ZPqarl-I9M06w1RTwHOP0iHw&s',
-)
+const image = ref<string>(props.product.image_url)
 
 async function fetchImage(): Promise<string | boolean> {
   try {
@@ -42,8 +45,6 @@ async function productImage() {
   if (typeof img === 'string') image.value = img
 }
 
-productImage()
-
 const schema = z.object({
   title: z
     .string()
@@ -59,6 +60,12 @@ const schema = z.object({
 
 const { errors, handleSubmit, isSubmitting, defineField } = useForm({
   validationSchema: toTypedSchema(schema),
+  initialValues: {
+    title: props.product?.title || '',
+    description: props.product?.description || '',
+    price: props.product?.price || 0,
+    quantity: props.product?.quantity || 0,
+  },
 })
 
 const [name, nameAttrs] = defineField('title')
@@ -69,16 +76,13 @@ const [quantity, quantityAttrs] = defineField('quantity')
 const toast = useToast()
 const productStore = useProductStore()
 
-const updateProduct = handleSubmit(async (values, { resetForm }) => {
+const updateProduct = handleSubmit(async (values) => {
   try {
     const product: Product = { ...values, image_url: image.value }
-    const token = localStorage.getItem('token')
-    await productStore.saveProduct(product, token)
+    await productStore.updateProduct(props.product.product_id, product)
 
     toast.success('Successful updated product')
-
-    resetForm()
-    productImage()
+    emit('productUpdated', product)
   } catch (error) {
     if (isApiErrorCommon(error)) {
       const apiError: APIErrorCommon = error as APIErrorCommon
@@ -135,8 +139,10 @@ const updateProduct = handleSubmit(async (values, { resetForm }) => {
           <img :src="image" alt="Placeholder" class="product-image" />
         </div>
 
+        <button class="update-image-btn" type="button" @click="productImage">Update Image</button>
+
         <button type="submit" :disabled="isSubmitting">
-          {{ isSubmitting ? 'Cuvanje proizvoda...' : 'Dodaj proizvod' }}
+          {{ isSubmitting ? 'Cuvanje proizvoda...' : 'Update product' }}
         </button>
       </form>
 
@@ -145,4 +151,29 @@ const updateProduct = handleSubmit(async (values, { resetForm }) => {
   </div>
 </template>
 
-<style scoped></style>
+<style scoped>
+.update-image-btn {
+  background: #4f46e5; /* indigo - elegantno */
+  color: #fff;
+  padding: 10px 18px;
+  margin: 0.5rem 0;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  border: none;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.15s ease;
+}
+
+.update-image-btn:hover {
+  background: #4338ca;
+  transform: translateY(-1px);
+}
+
+.update-image-btn:active {
+  background: #3730a3;
+  transform: translateY(0);
+}
+</style>
