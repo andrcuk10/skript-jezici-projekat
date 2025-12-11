@@ -1,6 +1,6 @@
 import { RepositoryFactory } from '@/repository/RepositoryFactory'
 import type { APIErrorCommon } from '@/types/errorApi'
-import type { OrderDto, OrderQuery } from '@/types/order'
+import type { BaseOrderDto, OrderDto, OrderQuery } from '@/types/order'
 import type { OrdersListingPage } from '@/types/reponseApi'
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
@@ -34,6 +34,22 @@ export const useOrderStore = defineStore('order', () => {
     }
   }
 
+  async function createOrder(order: BaseOrderDto) {
+    try {
+      const response = await OrderRepository.createOrder(order)
+
+      if (!response.ok) {
+        const errorResult: APIErrorCommon = await response.json()
+
+        throw errorResult
+      }
+
+      await response.json()
+    } catch (error) {
+      throw error
+    }
+  }
+
   function changePage(newPage: number) {
     page.value = newPage
   }
@@ -45,5 +61,6 @@ export const useOrderStore = defineStore('order', () => {
     page,
     getOrders,
     changePage,
+    createOrder,
   }
 })

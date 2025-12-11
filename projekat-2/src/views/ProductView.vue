@@ -1,16 +1,55 @@
 <script setup lang="ts">
 import LoadingIndicator from '@/components/LoadingIndicator.vue'
 import { RepositoryFactory } from '@/repository/RepositoryFactory'
+import { useAuthStore } from '@/stores/authentication'
+import { useOrderStore } from '@/stores/order'
+import { isApiErrorCommon, type APIErrorCommon } from '@/types/errorApi'
+import type { BaseOrderDto } from '@/types/order'
 import type { ProductDto } from '@/types/product'
 import type { GetProductRes } from '@/types/reponseApi'
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
+import { useToast } from 'vue-toastification'
 
 const route = useRoute()
 const ProductRepository = RepositoryFactory.products
+const authStore = useAuthStore()
+const orderStore = useOrderStore()
+const toast = useToast()
 
 const loading = ref<boolean>(true)
 const product = ref<ProductDto>()
+const quantity = ref<number>(0)
+const canBuy = computed(() => {
+  if (product.value?.quantity !== undefined) {
+    return product.value?.quantity >= quantity.value
+  }
+  return true
+})
+
+async function orderProduct() {
+  if (canBuy.value) {
+    const order: BaseOrderDto = {
+      value: product.value?.price !== undefined ? quantity.value * product.value.price : 0,
+      quantity: product.value?.quantity !== undefined ? quantity.value : 0,
+      user_id: authStore.user.user_id,
+      product_id: product.value?.product_id !== undefined ? product.value?.product_id : '',
+    }
+
+    try {
+      await orderStore.createOrder(order)
+
+      toast.success('Successful created order')
+    } catch (error) {
+      if (isApiErrorCommon(error)) {
+        const apiError: APIErrorCommon = error as APIErrorCommon
+        toast.error(`Error: ${apiError.code}`)
+      } else {
+        toast.error('Error occured')
+      }
+    }
+  }
+}
 
 onMounted(async () => {
   const id = route.params.id
@@ -61,6 +100,32 @@ onMounted(async () => {
               : 'Out of Stock'
           }}
         </p>
+
+        <div class="order-product" v-if="product?.creator.user_id !== authStore.user.user_id">
+          <form @submit.prevent="orderProduct" class="order-form">
+            <!-- Količina -->
+            <div class="form-group">
+              <label for="quantity">Količina</label>
+              <input id="quantity" type="number" min="1" step="1" v-model="quantity" />
+            </div>
+
+            <button
+              type="submit"
+              class="btn"
+              :class="
+                product?.quantity !== undefined && product?.quantity > 0
+                  ? 'in-stock-btn'
+                  : 'out-of-stock-btn'
+              "
+            >
+              {{
+                product?.quantity !== undefined && product?.quantity > 0 ? 'BUY' : 'OUT OF STOCK'
+              }}
+            </button>
+          </form>
+
+          <p v-if="!canBuy" class="error-message">You cannot buy more than available stock.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -131,6 +196,69 @@ onMounted(async () => {
 .out-of-stock {
   color: #c0392b;
   font-weight: bold;
+}
+
+/* order form */
+.order-form {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.quantity-wrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.quantity-wrapper label {
+  font-size: 14px;
+  margin-bottom: 4px;
+  color: #444;
+}
+
+.quantity-wrapper input {
+  padding: 6px 10px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  width: 100px;
+}
+
+.btn {
+  padding: 8px 16px;
+  border: none;
+  font-size: 15px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+/* Ako ima na stanju */
+.in-stock-btn {
+  background-color: #2ecc71;
+  color: white;
+}
+
+.in-stock-btn:hover {
+  background-color: #27ae60;
+}
+
+/* Ako nema na stanju */
+.out-of-stock-btn {
+  background-color: #e74c3c;
+  color: white;
+  cursor: not-allowed;
+}
+
+.out-of-stock-btn:hover {
+  background-color: #c0392b;
+}
+
+.error-message {
+  color: #e74c3c;
+  margin-top: 6px;
+  font-size: 14px;
 }
 
 /* Responsive */
