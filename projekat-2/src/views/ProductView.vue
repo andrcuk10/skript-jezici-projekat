@@ -32,7 +32,7 @@ const canBuy = computed(() => {
 async function orderProduct() {
   if (canBuy.value) {
     const order: BaseOrderDto = {
-      value: product.value?.price !== undefined ? quantity.value * product.value.price : 0,
+      value: product.value?.price !== undefined ? product.value?.price : 0,
       quantity: product.value?.quantity !== undefined ? quantity.value : 0,
       user_id: authStore.user.user_id,
       product_id: product.value?.product_id !== undefined ? product.value?.product_id : '',
