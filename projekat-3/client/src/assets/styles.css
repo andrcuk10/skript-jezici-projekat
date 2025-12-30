@@ -1,0 +1,146 @@
+/* ---------- OSNOVNI LAYOUT ---------- */
+.form-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px;
+  min-height: 100vh;
+  background: #f5f6fa;
+}
+
+.form-container {
+  width: 100%;
+  max-width: 500px;
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  padding: 25px 30px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  font-family: 'Segoe UI', sans-serif;
+  box-sizing: border-box;
+}
+
+.form-container h2 {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #333;
+}
+
+/* ---------- FORMA ---------- */
+.form-group {
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+.form-group label {
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: #333;
+}
+
+.form-group input,
+.form-group textarea {
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 10px;
+  font-size: 15px;
+  resize: none;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: #007bff;
+  box-shadow: 0 0 3px rgba(0, 123, 255, 0.4);
+  outline: none;
+}
+
+/* ---------- DUGME ---------- */
+.form-container button {
+  width: 100%;
+  padding: 12px;
+  background-color: #007bff;
+  border: none;
+  color: white;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 15px;
+  transition: background 0.3s;
+}
+
+.form-container button:hover {
+  background-color: #0056b3;
+}
+
+.form-container button:disabled {
+  background-color: #cfd8e3;
+  color: #6b7280;
+  cursor: not-allowed;
+  opacity: 0.9;
+  transform: none;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+/* ---------- GREŠKE ---------- */
+.error {
+  color: #d93025;
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+/* ---------- SLIKA ---------- */
+.image-group {
+  text-align: center;
+}
+
+.product-image {
+  width: 100%;
+  max-width: 250px;
+  height: auto;
+  border-radius: 6px;
+  border: 1px solid #ddd;
+  margin-top: 8px;
+}
+
+/* ---------- USPEH ---------- */
+.success {
+  margin-top: 20px;
+  text-align: center;
+  color: #1e7e34;
+  background: #d4edda;
+  border: 1px solid #c3e6cb;
+  border-radius: 6px;
+  padding: 12px;
+  font-weight: 500;
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 600px) {
+  .form-container {
+    padding: 20px;
+    border-radius: 8px;
+  }
+
+  .form-group input,
+  .form-group textarea {
+    font-size: 14px;
+  }
+
+  .form-container button {
+    font-size: 14px;
+    padding: 10px;
+  }
+
+  .form-container h2 {
+    font-size: 20px;
+  }
+
+  .product-image {
+    max-width: 200px;
+  }
+}
