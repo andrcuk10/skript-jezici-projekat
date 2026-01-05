@@ -14,8 +14,9 @@ const options: PluginOptions = {
   position: POSITION.BOTTOM_RIGHT,
   timeout: 3000,
 }
+const pinia = createPinia()
 
-app.use(createPinia())
+app.use(pinia)
 app.use(router)
 app.use(Toast, options)
 

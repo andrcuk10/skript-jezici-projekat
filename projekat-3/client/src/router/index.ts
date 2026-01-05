@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/authentication'
 
 const routes = [
   {
@@ -35,6 +36,13 @@ const routes = [
     path: '/myProfile',
     name: 'myProfile',
     component: () => import('@/views/MyProfileView.vue'),
+    beforeEnter: () => {
+      const authStore = useAuthStore()
+
+      if(!authStore.isAuthenticated) {
+        return { name: 'login' }
+      }
+    }
   },
 ]
 
