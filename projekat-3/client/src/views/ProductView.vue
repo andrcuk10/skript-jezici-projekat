@@ -8,9 +8,10 @@ import { isApiErrorCommon, type APIErrorCommon } from '@/types/errorApi'
 import type { BaseOrderDto } from '@/types/order'
 import type { Product, ProductDto } from '@/types/product'
 import type { GetProductRes } from '@/types/reponseApi'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useToast } from 'vue-toastification'
+import { socket } from '@/stores/socket'
 
 const route = useRoute()
 const ProductRepository = RepositoryFactory.products
@@ -85,6 +86,9 @@ onMounted(async () => {
 
       const result: GetProductRes = await response.json()
       product.value = result.product
+
+      socket.connect()
+      socket.emit('join-product', id)
     } catch (error) {
       if (isApiErrorCommon(error)) {
         const apiError: APIErrorCommon = error as APIErrorCommon
@@ -96,6 +100,10 @@ onMounted(async () => {
       loading.value = false
     }
   }
+})
+
+onUnmounted(() => {
+  socket.disconnect()
 })
 </script>
 

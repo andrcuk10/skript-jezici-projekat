@@ -10,11 +10,13 @@ import cors from 'cors'
 import path from "node:path"
 import * as http from 'http'
 import history from 'connect-history-api-fallback'
+import { initSocket } from "./socket.js"
 
 const __dirname = path.resolve()
 
 const app: Application = express()
 const server = http.createServer(app)
+const io = initSocket(server)
 const port = 3000
 
 app.use(express.json())
