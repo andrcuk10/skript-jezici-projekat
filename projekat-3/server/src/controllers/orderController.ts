@@ -7,6 +7,7 @@ import { APIErrorCommon } from '../types/Error.js'
 import { User } from '../entities/User.js'
 import { NewOrderRes, OrdersListingPage } from '../types/Responses.js'
 import { validate as uuidValidate } from 'uuid'
+import { io } from '../app.js'
 
 const productRepository = AppDataSource.getRepository(Product)
 const orderRepository = AppDataSource.getRepository(Order)
@@ -41,15 +42,21 @@ export const makeOrder = async (req: Request, res: Response) => {
         return res.status(400).json(error)
     }
     product.quantity -= order.quantity
-    await productRepository.save(product)
+    const savedProduct = await productRepository.save(product)
 
     const newOrder = orderRepository.create({
         value: order.value,
         quantity: order.quantity,
         creator: user,
-        product: product
+        product: savedProduct
     })
     const savedOrder = await orderRepository.save(newOrder)
+
+    // socket.io
+    io.to(`product:${product.id}`).emit('product-updated', {
+        productId: product.id,
+        quantity: savedProduct.quantity
+    })
 
     const responseAPI: NewOrderRes = {
         failed: false,

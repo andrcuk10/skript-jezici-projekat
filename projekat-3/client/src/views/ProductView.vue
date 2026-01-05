@@ -42,13 +42,13 @@ async function orderProduct() {
     try {
       await orderStore.createOrder(order)
 
-      if (product.value?.quantity !== undefined) {
-        const newQuantity = product.value?.quantity - quantity.value
-        product.value = {
-          ...product.value,
-          quantity: newQuantity,
-        }
-      }
+      // if (product.value?.quantity !== undefined) {
+      //   const newQuantity = product.value?.quantity - quantity.value
+      //   product.value = {
+      //     ...product.value,
+      //     quantity: newQuantity,
+      //   }
+      // }
       toast.success('Successful created order')
     } catch (error) {
       if (isApiErrorCommon(error)) {
@@ -89,6 +89,12 @@ onMounted(async () => {
 
       socket.connect()
       socket.emit('join-product', id)
+
+      socket.on("product-updated", (payload) => {
+        if (product.value && payload.productId === product.value.product_id) {
+          product.value.quantity = payload.quantity;
+        }
+      });
     } catch (error) {
       if (isApiErrorCommon(error)) {
         const apiError: APIErrorCommon = error as APIErrorCommon
@@ -103,6 +109,7 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
+  socket.off("product-updated");
   socket.disconnect()
 })
 </script>

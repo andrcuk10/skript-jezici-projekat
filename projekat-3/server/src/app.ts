@@ -16,7 +16,7 @@ const __dirname = path.resolve()
 
 const app: Application = express()
 const server = http.createServer(app)
-const io = initSocket(server)
+export const io = initSocket(server)
 const port = 3000
 
 app.use(express.json())

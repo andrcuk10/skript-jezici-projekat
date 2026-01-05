@@ -10,7 +10,7 @@ export const initSocket = (server: http.Server) => {
     });
 
     io.on("connection", (socket) => {
-        socket.on("join-product", (productId: number) => {
+        socket.on("join-product", (productId: string) => {
           socket.join(`product:${productId}`)
           console.log('a user is connected')
         });
