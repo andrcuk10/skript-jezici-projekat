@@ -6,7 +6,6 @@ export type APIErrorCommon = {
 
 export type ErrorCode =
 | "DUPLICATE_USERNAME"
-| "BAD_IMAGE_DATA"
 | "LOGGED_IN"
 | "INCORRECT_CREDENTIALS"
 | "INVALID_DATA"

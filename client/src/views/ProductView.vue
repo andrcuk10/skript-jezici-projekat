@@ -12,6 +12,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useToast } from 'vue-toastification'
 import { socket } from '@/stores/socket'
+import { showImagePlaceholder } from '@/utils/imageFallback'
 
 const route = useRoute()
 const ProductRepository = RepositoryFactory.products
@@ -114,7 +115,7 @@ onUnmounted(() => {
     <div class="card">
       <!-- Left: Image -->
       <div class="image-wrapper">
-        <img :src="product?.image_url" :alt="product?.title" />
+        <img :src="product?.image_url" :alt="product?.title" @error="showImagePlaceholder" />
       </div>
 
       <!-- Right: Details -->

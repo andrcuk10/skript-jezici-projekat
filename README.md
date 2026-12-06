@@ -20,7 +20,7 @@ Runs locally with a single `docker compose up`.
 - **Real-time stock updates** — each product page joins its own Socket.IO room; a new order pushes the new quantity to everyone in that room
 - **Validated input** — every request body is validated with Zod schemas on the server (and with vee-validate + Zod in forms on the client)
 - **Consistent API errors** — typed error codes (`NOT_AUTHENTICATED`, `NOT_YOURS`, `NO_SUCH_ENTITY`, `INVALID_DATA`, …) that the client maps to user-facing messages
-- **Image URL check** — the server verifies that a product's `image_url` actually points to an image before saving it
+- **Product images by URL** — validated as an `https` URL and loaded by the browser, with a placeholder if the image can't be loaded
 
 ## Architecture
 
@@ -162,6 +162,7 @@ This started as a course project; these are the improvements I'm planning next:
 - [x] Place orders inside a database transaction with row locking, so two simultaneous orders can't oversell the last item
 - [x] Take the buyer and the price from the server side (JWT + product price) instead of the request body
 - [x] Use only the Zod-parsed request body (protection against mass assignment)
-- [ ] Harden the image URL check (timeouts, block internal addresses)
+- [x] Stop fetching image URLs on the server (removed an SSRF risk); the browser loads them with a placeholder fallback
+- [ ] Image upload (file storage) instead of external image URLs
 - [ ] Token expiry, consistent HTTP status codes (404 / 409), TypeORM migrations instead of `synchronize`
 - [ ] Automated tests and a GitHub Actions CI pipeline

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { showImagePlaceholder } from '@/utils/imageFallback'
 import { useProductStore } from '@/stores/product'
 import { isApiErrorCommon, type APIErrorCommon } from '@/types/errorApi'
 import type { ProductDto } from '@/types/product'
@@ -78,6 +79,7 @@ async function deleteProduct() {
       :src="product.image_url"
       alt="product image"
       class="product-image"
+      @error="showImagePlaceholder"
       @click="openProduct(product.product_id)"
     />
 

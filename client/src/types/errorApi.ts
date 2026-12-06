@@ -10,7 +10,6 @@ export function isApiErrorCommon(error: unknown): error is APIErrorCommon {
 
 type ErrorCode =
   | 'DUPLICATE_USERNAME'
-  | 'BAD_IMAGE_DATA'
   | 'LOGGED_IN'
   | 'INCORRECT_CREDENTIALS'
   | 'INVALID_DATA'

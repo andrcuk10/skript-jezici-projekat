@@ -5,7 +5,9 @@ export const productSchema = z.object({
     description: z.string().max(200, 'Description maximum size is 200').optional(),
     price: z.number().positive(),
     quantity: z.number().positive(),
-    image_url: z.string()
+    // Only checked to be a valid https URL - the server never requests it (no SSRF).
+    // The browser loads the image and shows a placeholder if it can't.
+    image_url: z.url({ protocol: /^https$/, error: 'Image must be a valid https URL' }).max(2048)
 })
 
 export const updateProductSchema = productSchema.partial()
