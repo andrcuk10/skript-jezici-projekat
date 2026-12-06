@@ -1,6 +1,6 @@
 import { Request, Response } from 'express'
 import { AppDataSource } from '../data-source.js'
-import { BaseOrderDto, OrderDto } from '../types/EntityDTOs.js'
+import { CreateOrderDto, OrderDto } from '../types/EntityDTOs.js'
 import { Product } from '../entities/Product.js'
 import { Order } from '../entities/Order.js'
 import { APIErrorCommon, ErrorCode } from '../types/Error.js'
@@ -12,7 +12,10 @@ import { io } from '../app.js'
 const orderRepository = AppDataSource.getRepository(Order)
 
 export const makeOrder = async (req: Request, res: Response) => {
-    const order: BaseOrderDto = req.body
+    const order: CreateOrderDto = req.body
+    // The buyer is whoever owns the JWT (set by the authenticate middleware),
+    // never a user id sent in the request body
+    const buyerId = req.userId
 
     // The whole purchase is ONE transaction: either the stock is decreased AND the order
     // is saved, or nothing changes at all (automatic rollback if anything throws).
@@ -29,7 +32,7 @@ export const makeOrder = async (req: Request, res: Response) => {
             return { error: 'NO_SUCH_ENTITY' as ErrorCode }
         }
 
-        const user = await manager.findOne(User, { where: { id: order.user_id } })
+        const user = await manager.findOne(User, { where: { id: buyerId } })
         if (!user) {
             return { error: 'NO_SUCH_ENTITY' as ErrorCode }
         }
@@ -41,8 +44,11 @@ export const makeOrder = async (req: Request, res: Response) => {
         product.quantity -= order.quantity
         const savedProduct = await manager.save(product)
 
+        // Price comes from the database (read under the lock), never from the client
+        const value = product.price * order.quantity
+
         const savedOrder = await manager.save(manager.create(Order, {
-            value: order.value,
+            value,
             quantity: order.quantity,
             creator: user,
             product: savedProduct,

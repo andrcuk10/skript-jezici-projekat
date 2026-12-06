@@ -5,7 +5,7 @@ import { RepositoryFactory } from '@/repository/RepositoryFactory'
 import { useAuthStore } from '@/stores/authentication'
 import { useOrderStore } from '@/stores/order'
 import { isApiErrorCommon, type APIErrorCommon } from '@/types/errorApi'
-import type { BaseOrderDto } from '@/types/order'
+import type { CreateOrderDto } from '@/types/order'
 import type { Product, ProductDto } from '@/types/product'
 import type { GetProductRes } from '@/types/reponseApi'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
@@ -31,24 +31,16 @@ const canBuy = computed(() => {
 })
 
 async function orderProduct() {
-  if (canBuy.value) {
-    const order: BaseOrderDto = {
-      value: product.value?.price !== undefined ? product.value?.price : 0,
-      quantity: product.value?.quantity !== undefined ? quantity.value : 0,
-      user_id: authStore.user.user_id,
-      product_id: product.value?.product_id !== undefined ? product.value?.product_id : '',
+  if (canBuy.value && product.value) {
+    // Only what to buy and how many - the server knows who is buying and what it costs
+    const order: CreateOrderDto = {
+      product_id: product.value.product_id,
+      quantity: quantity.value,
     }
 
     try {
       await orderStore.createOrder(order)
 
-      // if (product.value?.quantity !== undefined) {
-      //   const newQuantity = product.value?.quantity - quantity.value
-      //   product.value = {
-      //     ...product.value,
-      //     quantity: newQuantity,
-      //   }
-      // }
       toast.success('Successful created order')
     } catch (error) {
       if (isApiErrorCommon(error)) {

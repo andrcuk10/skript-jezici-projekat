@@ -18,6 +18,12 @@ export type ProductDto = BaseProductDto & {
 };
 
 // Order
+// Request body for creating an order - buyer and price are NOT accepted from the client
+export type CreateOrderDto = {
+    product_id: string;
+    quantity: number;
+}
+
 export type BaseOrderDto = {
     value: number;
     quantity: number;

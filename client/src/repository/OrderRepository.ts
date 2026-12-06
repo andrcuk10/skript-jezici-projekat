@@ -1,4 +1,4 @@
-import type { BaseOrderDto, OrderQuery } from '@/types/order'
+import type { CreateOrderDto, OrderQuery } from '@/types/order'
 import baseDomain from './Repository'
 import { buildQuery } from '@/utils/queryBuilder'
 
@@ -22,7 +22,7 @@ function getOrders(user_id: string, token: string | null, params?: OrderQuery): 
   })
 }
 
-function createOrder(order: BaseOrderDto): Promise<Response> {
+function createOrder(order: CreateOrderDto): Promise<Response> {
   const token = localStorage.getItem('token')
   return fetch(api, {
     method: 'POST',

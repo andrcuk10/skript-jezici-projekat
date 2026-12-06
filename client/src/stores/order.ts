@@ -1,6 +1,6 @@
 import { RepositoryFactory } from '@/repository/RepositoryFactory'
 import type { APIErrorCommon } from '@/types/errorApi'
-import type { BaseOrderDto, OrderDto, OrderQuery } from '@/types/order'
+import type { CreateOrderDto, OrderDto, OrderQuery } from '@/types/order'
 import type { OrdersListingPage } from '@/types/reponseApi'
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
@@ -34,7 +34,7 @@ export const useOrderStore = defineStore('order', () => {
     }
   }
 
-  async function createOrder(order: BaseOrderDto) {
+  async function createOrder(order: CreateOrderDto) {
     try {
       const response = await OrderRepository.createOrder(order)
 

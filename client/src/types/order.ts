@@ -1,3 +1,9 @@
+// Request body for creating an order - the server decides the buyer (from the JWT) and the price
+export type CreateOrderDto = {
+  product_id: string
+  quantity: number
+}
+
 export type BaseOrderDto = {
   value: number
   quantity: number
