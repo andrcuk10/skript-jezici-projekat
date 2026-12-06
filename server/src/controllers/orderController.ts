@@ -3,68 +3,78 @@ import { AppDataSource } from '../data-source.js'
 import { BaseOrderDto, OrderDto } from '../types/EntityDTOs.js'
 import { Product } from '../entities/Product.js'
 import { Order } from '../entities/Order.js'
-import { APIErrorCommon } from '../types/Error.js'
+import { APIErrorCommon, ErrorCode } from '../types/Error.js'
 import { User } from '../entities/User.js'
 import { NewOrderRes, OrdersListingPage } from '../types/Responses.js'
 import { validate as uuidValidate } from 'uuid'
 import { io } from '../app.js'
 
-const productRepository = AppDataSource.getRepository(Product)
 const orderRepository = AppDataSource.getRepository(Order)
-const userRepository = AppDataSource.getRepository(User)
 
 export const makeOrder = async (req: Request, res: Response) => {
     const order: BaseOrderDto = req.body
 
-    const product = await productRepository.findOne({ where: { id: order.product_id }})
-    if(!product) {
-        const error: APIErrorCommon = {
-            failed: true,
-            code: "NO_SUCH_ENTITY"
+    // The whole purchase is ONE transaction: either the stock is decreased AND the order
+    // is saved, or nothing changes at all (automatic rollback if anything throws).
+    const result = await AppDataSource.transaction(async (manager) => {
+        // SELECT ... FOR UPDATE: lock this product's row until the transaction ends.
+        // A concurrent order for the SAME product waits here and then reads the
+        // already-decreased quantity, so two buyers can never get the last item.
+        // Orders for OTHER products are not blocked (the lock is per row).
+        const product = await manager.findOne(Product, {
+            where: { id: order.product_id },
+            lock: { mode: 'pessimistic_write' },
+        })
+        if (!product) {
+            return { error: 'NO_SUCH_ENTITY' as ErrorCode }
         }
-        return res.status(400).json(error)
-    }
 
-    const user = await userRepository.findOne({ where: { id: order.user_id } })
-    if(!user) {
-        const error: APIErrorCommon = {
-            failed: true,
-            code: "NO_SUCH_ENTITY"
+        const user = await manager.findOne(User, { where: { id: order.user_id } })
+        if (!user) {
+            return { error: 'NO_SUCH_ENTITY' as ErrorCode }
         }
-        return res.status(400).json(error)
-    }
 
-    if(order.quantity > product.quantity) {
-        const error: APIErrorCommon = {
-            failed: true,
-            code: "OUT_OF_STOCK"
+        if (order.quantity > product.quantity) {
+            return { error: 'OUT_OF_STOCK' as ErrorCode }
         }
-        return res.status(400).json(error)
-    }
-    product.quantity -= order.quantity
-    const savedProduct = await productRepository.save(product)
 
-    const newOrder = orderRepository.create({
-        value: order.value,
-        quantity: order.quantity,
-        creator: user,
-        product: savedProduct
+        product.quantity -= order.quantity
+        const savedProduct = await manager.save(product)
+
+        const savedOrder = await manager.save(manager.create(Order, {
+            value: order.value,
+            quantity: order.quantity,
+            creator: user,
+            product: savedProduct,
+        }))
+
+        return { product: savedProduct, order: savedOrder }
     })
-    const savedOrder = await orderRepository.save(newOrder)
 
-    // socket.io
+    if ('error' in result) {
+        const error: APIErrorCommon = {
+            failed: true,
+            code: result.error
+        }
+        return res.status(400).json(error)
+    }
+
+    const { product, order: savedOrder } = result
+
+    // Notify viewers only AFTER the transaction has committed,
+    // so clients never see a quantity that could still be rolled back.
     io.to(`product:${product.id}`).emit('product-updated', {
         productId: product.id,
-        quantity: savedProduct.quantity
+        quantity: product.quantity
     })
 
     const responseAPI: NewOrderRes = {
         failed: false,
         order: {
             order_id: savedOrder.id,
-            product_title: savedOrder.product.title,
-            product_value: savedOrder.product.price,
-            product_quantity: savedOrder.product.quantity,
+            product_title: product.title,
+            product_value: product.price,
+            product_quantity: product.quantity,
             created_at: savedOrder.created_at
         }
     }

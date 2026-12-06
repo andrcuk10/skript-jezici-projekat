@@ -16,6 +16,7 @@ Runs locally with a single `docker compose up`.
 - **Products** — create, edit and delete your own listings; browse all products or filter by seller, with pagination
 - **Ownership checks** — only the creator of a product can modify or delete it
 - **Orders** — buy products with a stock check (`OUT_OF_STOCK` when there isn't enough); see your order history
+- **Safe under concurrency** — each order runs in a database transaction that locks the product row (`SELECT … FOR UPDATE`), so simultaneous buyers can never oversell stock
 - **Real-time stock updates** — each product page joins its own Socket.IO room; a new order pushes the new quantity to everyone in that room
 - **Validated input** — every request body is validated with Zod schemas on the server (and with vee-validate + Zod in forms on the client)
 - **Consistent API errors** — typed error codes (`NOT_AUTHENTICATED`, `NOT_YOURS`, `NO_SUCH_ENTITY`, `INVALID_DATA`, …) that the client maps to user-facing messages
@@ -158,7 +159,7 @@ Errors always have the shape `{ "failed": true, "code": "<ERROR_CODE>" }`.
 
 This started as a course project; these are the improvements I'm planning next:
 
-- [ ] Place orders inside a database transaction with row locking, so two simultaneous orders can't oversell the last item
+- [x] Place orders inside a database transaction with row locking, so two simultaneous orders can't oversell the last item
 - [ ] Take the buyer and the price from the server side (JWT + product price) instead of the request body
 - [ ] Use only the Zod-parsed request body when updating products
 - [ ] Harden the image URL check (timeouts, block internal addresses)
