@@ -78,8 +78,16 @@ docker compose up --build
 
 Open **http://localhost:3000**.
 
-To see the real-time updates: open the same product in two browser windows (log in as two different users),
-place an order in one window and watch the stock change in the other.
+On first start the database is seeded with **14 demo products** and two demo accounts, so the shop isn't empty
+(set `SEED_DEMO_DATA=false` in `.env` to start with an empty database):
+
+| Username | Password      |
+|----------|---------------|
+| `ana`    | `password123` |
+| `marko`  | `password123` |
+
+To see the real-time updates: open the same product in two browser windows, log in as `ana` in one and `marko` in the other,
+buy a product that belongs to the other user and watch the stock change in both windows.
 
 ### Option 2 — Run locally for development
 
@@ -139,6 +147,7 @@ Errors always have the shape `{ "failed": true, "code": "<ERROR_CODE>" }`.
 │       ├── middlewares/    # authentication, Zod validation, image check
 │       ├── entities/       # TypeORM entities: User, Product, Order
 │       ├── schemas/        # Zod request schemas
+│       ├── seed.ts         # demo users + products for an empty database
 │       └── socket.ts       # Socket.IO setup and product rooms
 ├── Dockerfile              # multi-stage: build client → build server → slim runtime
 ├── docker-compose.yml      # app + PostgreSQL (with healthcheck)

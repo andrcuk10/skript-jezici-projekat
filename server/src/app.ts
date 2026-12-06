@@ -11,6 +11,7 @@ import path from "node:path"
 import * as http from 'http'
 import history from 'connect-history-api-fallback'
 import { initSocket } from "./socket.js"
+import { seedDatabase } from "./seed.js"
 
 const __dirname = path.resolve()
 
@@ -30,6 +31,7 @@ app.use(cors({
 try {
     await AppDataSource.initialize()
     console.log("Data Source has been initialized!")
+    await seedDatabase()
 
     app.use('/api/auth', userRoutes)
     app.use('/api/products', productRoutes)
