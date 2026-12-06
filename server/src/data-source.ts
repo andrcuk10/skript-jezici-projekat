@@ -1,4 +1,7 @@
 import { DataSource } from "typeorm";
+import { User } from "./entities/User.js";
+import { Product } from "./entities/Product.js";
+import { Order } from "./entities/Order.js";
 
 export const AppDataSource = new DataSource({
     type: "postgres",
@@ -8,8 +11,8 @@ export const AppDataSource = new DataSource({
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
     synchronize: true,
-    logging: true,
-    entities: ["dist/entities/*.js"],
+    logging: process.env.DB_LOGGING === "true",
+    entities: [User, Product, Order],
     subscribers: [],
     migrations: [],
 })

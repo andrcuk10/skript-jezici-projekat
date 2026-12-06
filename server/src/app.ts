@@ -17,7 +17,9 @@ const __dirname = path.resolve()
 const app: Application = express()
 const server = http.createServer(app)
 export const io = initSocket(server)
-const port = 3000
+const port = parseInt(process.env.PORT ?? '3000', 10)
+// Built Vue client (copied here by the Dockerfile)
+const clientDist = process.env.CLIENT_DIST ?? path.join(__dirname, 'public')
 
 app.use(express.json())
 app.use(cors({
@@ -41,10 +43,10 @@ try {
             { from: /^\/api\/.*$/, to: context => context.parsedUrl.pathname }
         ]
     }))
-    app.use(express.static(path.join(__dirname, '/dist/dist')))
+    app.use(express.static(clientDist))
 
     app.use((req, res, next) => {
-        res.status(200).sendFile(path.join(__dirname+'/dist/dist/index.html'));
+        res.status(200).sendFile(path.join(clientDist, 'index.html'));
     })
 
     // globalni error handler
@@ -58,7 +60,7 @@ try {
     })
 
     server.listen(port, '0.0.0.0', () => {
-        console.log(server.address())
+        console.log(`Server listening on http://localhost:${port}`)
     })
 } catch (error) {
     console.error("Error during Data Source initialization", error)

@@ -1,7 +1,10 @@
 import jwt from "jsonwebtoken";
 
 // Ključ za potpisivanje i verifikaciju JWT tokena
-const JWT_SECRET = process.env.JWT_SECRET || "supertajnakljuc";
+const JWT_SECRET = process.env.JWT_SECRET;
+if (!JWT_SECRET) {
+  throw new Error("JWT_SECRET environment variable is not set (see .env.example)");
+}
 
 // Funkcija za generisanje JWT tokena
 export const generateToken = (user_id: string, username: string) => {

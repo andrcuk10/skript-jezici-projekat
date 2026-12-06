@@ -1,11 +1,11 @@
 {
-  "name": "sj-backend",
+  "name": "marketplace-server",
   "version": "1.0.0",
-  "description": "",
-  "main": "src/app.ts",
+  "description": "REST + Socket.IO backend for the real-time marketplace",
+  "main": "dist/app.js",
   "scripts": {
     "build": "tsc",
-    "dev": "ts-node src/app.ts",
+    "dev": "tsc && node --env-file=../.env dist/app.js",
     "start": "node dist/app.js"
   },
   "keywords": [],
