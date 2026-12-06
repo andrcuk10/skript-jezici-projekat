@@ -22,8 +22,15 @@ export const createProduct = async (req: Request, res: Response) => {
         return res.status(400).json(error)
     }
 
-    const newProduct = productRepository.create(product)
-    newProduct.creator = user
+    // Build the entity from explicitly allowed fields only - never from the whole request body
+    const newProduct = productRepository.create({
+        title: product.title,
+        description: product.description,
+        price: product.price,
+        quantity: product.quantity,
+        image_url: product.image_url,
+        creator: user,
+    })
     const savedProduct = await productRepository.save(newProduct)
 
     const responseAPI: NewProductRes = {
@@ -137,7 +144,7 @@ export const updateProduct = async (req: Request, res: Response) => {
         return res.status(400).json(error)
     }
 
-    let product = await productRepository.findOne({ 
+    const product = await productRepository.findOne({ 
         where: { id: product_id },
         relations: {
             creator: true,
@@ -152,8 +159,6 @@ export const updateProduct = async (req: Request, res: Response) => {
         return res.status(400).json(error)
     }
     // da li mozemo da menjamo proizvod
-    console.log('product creator: ', product.creator.id)
-    console.log('request creator: ', req.userId)
     if(product.creator.id !== req.userId) {
         const error: APIErrorCommon = {
             failed: true,
@@ -165,8 +170,16 @@ export const updateProduct = async (req: Request, res: Response) => {
             .json(error);
     }
 
+    // Copy only the editable fields onto the entity we loaded (and checked ownership of).
+    // Its id and creator can't be replaced, so the save always targets this exact row.
     const reqProduct: Partial<BaseProductDto> = req.body
-    product = { ...product, ...reqProduct }
+    productRepository.merge(product, {
+        title: reqProduct.title,
+        description: reqProduct.description,
+        price: reqProduct.price,
+        quantity: reqProduct.quantity,
+        image_url: reqProduct.image_url,
+    })
     await productRepository.save(product)
     
     const responseAPI: UpdateProductRes = {

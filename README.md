@@ -161,7 +161,7 @@ This started as a course project; these are the improvements I'm planning next:
 
 - [x] Place orders inside a database transaction with row locking, so two simultaneous orders can't oversell the last item
 - [x] Take the buyer and the price from the server side (JWT + product price) instead of the request body
-- [ ] Use only the Zod-parsed request body when updating products
+- [x] Use only the Zod-parsed request body (protection against mass assignment)
 - [ ] Harden the image URL check (timeouts, block internal addresses)
 - [ ] Token expiry, consistent HTTP status codes (404 / 409), TypeORM migrations instead of `synchronize`
 - [ ] Automated tests and a GitHub Actions CI pipeline

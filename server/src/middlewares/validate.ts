@@ -6,7 +6,10 @@ import { APIErrorCommon } from "../types/Error.js";
 export const validate =
   (schema: ZodSchema) => (req: Request, res: Response, next: NextFunction) => {
     try {
-      schema.parse(req.body); // Validiramo telo zahteva prema šemi
+      // Validate AND replace the body with Zod's parsed result: fields that are not
+      // in the schema (e.g. "id", "creator") are stripped, so controllers only ever
+      // see the fields the schema allows (protection against mass assignment).
+      req.body = schema.parse(req.body);
       next(); // Nastavljamo dalje ako je validacija uspešna
     } catch (err) {
       const error: APIErrorCommon = {
